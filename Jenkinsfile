@@ -4,7 +4,7 @@ pipeline {
 
     environment {
         DOCKERHUB_CREDENTIALS = 'dockerhub-creds'
-        IMAGE_NAME = 'YOUR-DOCKERHUB-USERNAME/jenkins-cicd-pipline'
+        IMAGE_NAME = 'praveenkumar2204/jenkins-cicd-pipline'
     }
 
     stages {
