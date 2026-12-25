@@ -62,11 +62,31 @@ pipeline {
                 }
             }
         }
+
+        // SSH CONNECTION TEST
+
+        stage('Test SSH Connection') {
+            steps {
+                withCredentials([
+                    sshUserPrivateKey(
+                        credentialsId: 'app-server-ssh',
+                        keyFileVariable: 'SSH_KEY'
+                    )
+                ]) {
+                    sh '''
+                        ssh -i "$SSH_KEY" \
+                        -o StrictHostKeyChecking=accept-new \
+                        ubuntu@3.234.207.182 \
+                        "whoami && hostname"
+                    '''
+                }
+            }
+        }
     }
 
     post {
         success {
-            echo 'CI/CD image publishing completed successfully!'
+            echo 'CI/CD pipeline completed successfully!'
         }
 
         failure {
