@@ -5,6 +5,9 @@ pipeline {
     environment {
         DOCKERHUB_CREDENTIALS = 'dockerhub-creds'
         IMAGE_NAME = 'praveenkumar2204/jenkins-cicd-pipline'
+        APP_SERVER = '192.168.10.150'
+        APP_CONTAINER = 'my-python-app'
+        APP_PORT = '5000'
     }
 
     stages {
@@ -63,8 +66,6 @@ pipeline {
             }
         }
 
-        // SSH CONNECTION TEST
-
         stage('Test SSH Connection') {
             steps {
                 withCredentials([
@@ -76,8 +77,34 @@ pipeline {
                     sh '''
                         ssh -i "$SSH_KEY" \
                         -o StrictHostKeyChecking=accept-new \
-                        ubuntu@3.234.207.182 \
+                        ubuntu@${APP_SERVER} \
                         "whoami && hostname"
+                    '''
+                }
+            }
+        }
+
+        stage('Deploy to Application Server') {
+            steps {
+                withCredentials([
+                    sshUserPrivateKey(
+                        credentialsId: 'app-server-ssh',
+                        keyFileVariable: 'SSH_KEY'
+                    )
+                ]) {
+                    sh '''
+                        ssh -i "$SSH_KEY" \
+                        -o StrictHostKeyChecking=accept-new \
+                        ubuntu@${APP_SERVER} \
+                        "docker pull ${IMAGE_NAME}:${BUILD_NUMBER} && \
+                        (docker stop ${APP_CONTAINER} || true) && \
+                        (docker rm ${APP_CONTAINER} || true) && \
+                        docker run -d \
+                        --name ${APP_CONTAINER} \
+                        --restart unless-stopped \
+                        -p ${APP_PORT}:5000 \
+                        ${IMAGE_NAME}:${BUILD_NUMBER} && \
+                        docker ps"
                     '''
                 }
             }
