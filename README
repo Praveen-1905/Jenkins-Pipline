@@ -1,0 +1,188 @@
+# Jenkins CI/CD Pipeline with Docker and AWS EC2
+
+## Project Overview
+
+This project demonstrates an end-to-end Continuous Integration and Continuous Deployment (CI/CD) pipeline using Jenkins, Docker, Docker Hub, and AWS EC2.
+
+The pipeline automates the process of checking out application source code from GitHub, installing dependencies, building a Docker image, pushing the image to Docker Hub, and deploying the application to an AWS EC2 application server through SSH.
+
+The main goal is to automate application delivery, reduce manual deployment steps, and improve deployment consistency.
+
+## Architecture
+
+```text
+       Developer
+           |
+           v
+      GitHub Repository
+           |
+           v
+         Jenkins
+           |
+           v
+    Install Dependencies
+           |
+           v
+     Build Docker Image
+           |
+           v
+      Tag Docker Image
+           |
+           v
+       Docker Hub
+           |
+           v
+     SSH Connection
+           |
+           v
+     AWS EC2 Server
+           |
+           v
+    Pull Docker Image
+           |
+           v
+    Run Application
+```
+
+## Technologies Used
+
+- **Jenkins** – CI/CD pipeline automation
+- **Git & GitHub** – Source code management
+- **Docker** – Application containerization
+- **Docker Hub** – Docker image repository
+- **AWS EC2** – Cloud infrastructure
+- **Linux (Ubuntu)** – Server operating system
+- **SSH** – Secure remote server connection
+- **Python / Flask** – Application development
+
+## Project Features
+
+- Automated source code checkout from GitHub.
+- Automated dependency installation.
+- Docker image creation.
+- Docker image tagging with build number and `latest`.
+- Automated Docker Hub authentication.
+- Docker image push to Docker Hub.
+- SSH connectivity to the AWS EC2 application server.
+- Remote Docker image deployment.
+- Containerized application execution.
+
+## CI/CD Pipeline Stages
+
+### 1. Checkout
+Jenkins retrieves the application source code from the GitHub repository.
+
+### 2. Install Dependencies
+Installs the required Python dependencies using the project's requirements file.
+
+### 3. Build Docker Image
+Builds a Docker image using the application Dockerfile.
+
+### 4. Tag Docker Image
+Creates image tags using the Jenkins build number and the `latest` tag.
+
+Example:
+
+```bash
+docker tag praveenkumar2204/jenkins-cicd-pipline:7 \
+praveenkumar2204/jenkins-cicd-pipline:latest
+```
+
+### 5. Push to Docker Hub
+Authenticates with Docker Hub using Jenkins credentials and pushes the Docker images.
+
+```bash
+docker push praveenkumar2204/jenkins-cicd-pipline:7
+
+docker push praveenkumar2204/jenkins-cicd-pipline:latest
+```
+
+### 6. Test SSH Connection
+Uses SSH credentials stored in Jenkins to securely connect to the AWS EC2 application server.
+
+### 7. Deploy to Application Server
+Connects to the application server, pulls the latest Docker image, and runs the application container.
+
+## Docker Image
+
+**Docker Hub Repository:**
+
+https://hub.docker.com/r/praveenkumar2204/jenkins-cicd-pipline
+
+Example:
+
+```bash
+docker pull praveenkumar2204/jenkins-cicd-pipline:latest
+```
+
+## Prerequisites
+
+- AWS account
+- Jenkins server
+- AWS EC2 application server
+- Docker installed on required servers
+- GitHub repository
+- Docker Hub account
+- Jenkins Git and Pipeline plugins
+- SSH key pair for EC2 access
+
+## Jenkins Credentials Configuration
+
+Configure the following credentials in Jenkins:
+
+| Credential ID | Purpose |
+|---|---|
+| `dockerhub-creds` | Docker Hub authentication |
+| `app-server-ssh` | SSH access to EC2 application server |
+
+**Security:** Store passwords, access tokens, and private SSH keys in Jenkins Credentials. Never hardcode sensitive information in the Jenkinsfile.
+
+## Deployment Verification
+
+After deployment, verify the running container on the application server:
+
+```bash
+docker ps
+```
+
+Check application logs:
+
+```bash
+docker logs <container_name>
+```
+
+Test application availability:
+
+```bash
+curl http://<EC2_PUBLIC_IP>:<APPLICATION_PORT>
+```
+
+## Key Learning Outcomes
+
+- Understanding CI/CD concepts and implementation.
+- Creating Jenkins declarative pipelines.
+- Automating Docker image builds and pushes.
+- Managing Docker Hub authentication through Jenkins credentials.
+- Configuring SSH-based remote deployment.
+- Deploying containerized applications on AWS EC2.
+- Troubleshooting pipeline and Docker registry errors.
+- Understanding the difference between Continuous Integration and Continuous Deployment.
+
+## Future Enhancements
+
+- Configure Jenkins webhook triggers.
+- Implement automated testing.
+- Add Docker image vulnerability scanning.
+- Integrate Terraform for infrastructure provisioning.
+- Implement monitoring using Prometheus and Grafana.
+- Add rollback functionality for failed deployments.
+
+## Author
+
+**Praveen Kumar S**
+
+DevOps | Cloud Computing | AWS | Docker | Jenkins | Linux | CI/CD
+
+---
+
+**Project Status:** Completed
