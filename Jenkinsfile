@@ -4,6 +4,8 @@ pipeline {
 
     environment {
         DOCKERHUB_CREDENTIALS = 'dockerhub-creds'
+        SSH_CREDENTIALS = 'app-server-ssh'
+
         IMAGE_NAME = 'praveenkumar2204/jenkins-cicd-pipline'
         APP_SERVER = '192.168.10.150'
         APP_CONTAINER = 'my-python-app'
@@ -29,9 +31,7 @@ pipeline {
 
         stage('Run Tests') {
             steps {
-                sh '''
-                    .venv/bin/pytest -v
-                '''
+                sh '.venv/bin/pytest -v'
             }
         }
 
@@ -70,14 +70,15 @@ pipeline {
             steps {
                 withCredentials([
                     sshUserPrivateKey(
-                        credentialsId: 'app-server-ssh',
-                        keyFileVariable: 'SSH_KEY'
+                        credentialsId: "${SSH_CREDENTIALS}",
+                        keyFileVariable: 'SSH_KEY',
+                        usernameVariable: 'SSH_USER'
                     )
                 ]) {
                     sh '''
                         ssh -i "$SSH_KEY" \
                         -o StrictHostKeyChecking=accept-new \
-                        ubuntu@${APP_SERVER} \
+                        ${SSH_USER}@${APP_SERVER} \
                         "whoami && hostname"
                     '''
                 }
@@ -88,15 +89,23 @@ pipeline {
             steps {
                 withCredentials([
                     sshUserPrivateKey(
-                        credentialsId: 'app-server-ssh',
-                        keyFileVariable: 'SSH_KEY'
+                        credentialsId: "${SSH_CREDENTIALS}",
+                        keyFileVariable: 'SSH_KEY',
+                        usernameVariable: 'SSH_USER'
+                    ),
+                    usernamePassword(
+                        credentialsId: "${DOCKERHUB_CREDENTIALS}",
+                        usernameVariable: 'DOCKER_USER',
+                        passwordVariable: 'DOCKER_PASS'
                     )
                 ]) {
                     sh '''
                         ssh -i "$SSH_KEY" \
                         -o StrictHostKeyChecking=accept-new \
-                        ubuntu@${APP_SERVER} \
-                        "docker pull ${IMAGE_NAME}:${BUILD_NUMBER} && \
+                        ${SSH_USER}@${APP_SERVER} \
+                        "echo '$DOCKER_PASS' | docker login \
+                        -u '$DOCKER_USER' --password-stdin && \
+                        docker pull ${IMAGE_NAME}:${BUILD_NUMBER} && \
                         (docker stop ${APP_CONTAINER} || true) && \
                         (docker rm ${APP_CONTAINER} || true) && \
                         docker run -d \
@@ -121,3 +130,4 @@ pipeline {
         }
     }
 }
+
